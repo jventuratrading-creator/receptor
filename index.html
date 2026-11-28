@@ -428,6 +428,21 @@
         que les pone el bróker ("Paper Trading…", "PAAPEX6115…"). Esto las renombra
         en tu journal a 200K E8M, PA Apex 16, Apex 108… Antes de escribir se te
         descarga una copia de seguridad.</div></div>
+    <div class="fld"><label>Cuentas vinculadas con el journal</label>
+      <div id="cVincEstado" class="hint" style="margin:0 0 8px">&mdash;</div>
+      <div id="cVinc"></div>
+      <div class="fila" style="gap:6px;margin-top:9px">
+        <button id="bVincLeer">Leer las cuentas del journal</button>
+        <button id="bVincOlvidar">Quitar las que ya no tienen datos</button>
+      </div>
+      <div class="hint">Cada cuenta que ha mandado operaciones, con la cuenta de
+        tu journal a la que va su dinero. Lo que elijas aqu&iacute; manda sobre lo que
+        la app deduzca, se queda puesto y viaja a todos tus dispositivos.
+        Si acabas de crear una cuenta en el journal, dale a <b>Leer las cuentas
+        del journal</b> para que aparezca en la lista.
+        <br><b>Una cuenta sin vincular se vuelca con el nombre que le pone el
+        br&oacute;ker</b>, y si ese nombre lleva la palabra &laquo;paper&raquo; tu journal la
+        toma por simulaci&oacute;n y su dinero no cuenta como real.</div></div>
     <div class="fld"><label>Historial guardado</label>
       <div id="cEstadoFills" class="hint" style="margin:0 0 8px">—</div>
 
@@ -484,7 +499,7 @@
 </dialog>
 
 <script>
-const VER = "3.8";
+const VER = "3.9";
 "use strict";
 
 const PUNTOS_DEF = "ES=50,MES=5,NQ=20,MNQ=2,YM=5,MYM=0.5,RTY=50,M2K=5,"
@@ -517,6 +532,18 @@ const cfg = (function(){
     mapCuentas: g.mapCuentas || {},
     mapActivos: g.mapActivos || {},
     mapasTs   : g.mapasTs || 0,
+    // Vinculos decididos a mano en Ajustes. Mandan sobre cualquier heuristica,
+    // no los borra la limpieza automatica y viajan en el cofre.
+    // Clave: el identificador que manda el broker. Valor: cuenta del journal.
+    mapFijos  : g.mapFijos || {},
+    // Todas las cuentas que han entrado datos alguna vez. Hace falta guardarlas
+    // aparte: al borrar el historial desaparecen los fills, pero la cuenta
+    // sigue existiendo y su vinculo tiene que seguir en pie.
+    vistas    : g.vistas || {},
+    vistasTs  : g.vistasTs || 0,
+    // Las cuentas de tu journal (nombre y numero de referencia), copiadas aqui
+    // para poder vincular desde el movil sin leer el journal entero.
+    cuentasJ  : g.cuentasJ || { lista:[], ts:0 },
     // Margen de replica EN MINUTOS: a veces entras con otro grupo de cuentas
     // unos minutos despues y sigue siendo la misma operacion.
     tolMin : Number.isFinite(g.tolMin) && g.vTol === 2 ? g.tolMin : 20,
@@ -719,7 +746,9 @@ function estadoLocal(){
   const opsG = {};
   for (const o of ops) if (o.importada) opsG[o.id] = comprimir(o);
   return { v:1, ts:Date.now(), ops:opsG, meta:meta,
-    mapas: { cuentas:cfg.mapCuentas, activos:cfg.mapActivos, ts:cfg.mapasTs } };
+    mapas: { cuentas:cfg.mapCuentas, activos:cfg.mapActivos,
+             fijos:cfg.mapFijos, ts:cfg.mapasTs },
+    vistas: cfg.vistas, vistasTs: cfg.vistasTs };
 }
 
 function comprimir(o){
@@ -771,9 +800,27 @@ function fusionar(remoto){
   if (remoto.mapas && (remoto.mapas.ts || 0) > (cfg.mapasTs || 0)){
     cfg.mapCuentas = remoto.mapas.cuentas || {};
     cfg.mapActivos = remoto.mapas.activos || {};
+    // Los vinculos a mano solo se pisan si el otro equipo trae alguno: una
+    // version vieja del Receptor no los manda, y no por eso hay que perderlos.
+    if (remoto.mapas.fijos) cfg.mapFijos = remoto.mapas.fijos;
     cfg.mapasTs    = remoto.mapas.ts;
     guardarCfg();
     cambio = true;
+  }
+  // Las cuentas vistas se suman: cada equipo ve las suyas. Solo se reemplazan
+  // enteras cuando en otro sitio has borrado alguna a proposito (sello nuevo).
+  if (remoto.vistas && typeof remoto.vistas === "object"){
+    if ((remoto.vistasTs || 0) > (cfg.vistasTs || 0)){
+      cfg.vistas   = remoto.vistas;
+      cfg.vistasTs = remoto.vistasTs || 0;
+      guardarCfg();
+      cambio = true;
+    } else {
+      let nv = 0;
+      for (const k of Object.keys(remoto.vistas))
+        if (!cfg.vistas[k]){ cfg.vistas[k] = remoto.vistas[k]; nv++; }
+      if (nv){ guardarCfg(); cambio = true; }
+    }
   }
 
   if (remoto.meta){
@@ -798,13 +845,16 @@ async function cofreCiclo(forzar){
     const distinto = !remoto || JSON.stringify(remoto.ops||{}) !== JSON.stringify(mio.ops)
                              || JSON.stringify(remoto.meta||{}) !== JSON.stringify(mio.meta)
                              || JSON.stringify((remoto.mapas||{}).cuentas||{}) !== JSON.stringify(cfg.mapCuentas)
-                             || JSON.stringify((remoto.mapas||{}).activos||{}) !== JSON.stringify(cfg.mapActivos);
+                             || JSON.stringify((remoto.mapas||{}).activos||{}) !== JSON.stringify(cfg.mapActivos)
+                             || JSON.stringify((remoto.mapas||{}).fijos||{}) !== JSON.stringify(cfg.mapFijos)
+                             || JSON.stringify(remoto.vistas||{}) !== JSON.stringify(cfg.vistas);
 
     if (forzar || cofreSucio || distinto){
       // Lo que subimos es la union de lo nuestro y lo que ya habia.
       const union = { v:1, ts:Date.now(),
         ops: Object.assign({}, remoto && remoto.ops || {}, mio.ops),
-        meta: mio.meta, mapas: mio.mapas };
+        meta: mio.meta, mapas: mio.mapas,
+        vistas: mio.vistas, vistasTs: mio.vistasTs };
       await cofreEscribir(union);
       cofreSucio = false;
     }
@@ -1007,6 +1057,7 @@ function construir(){
   const series = new Map();
   for (const f of fills){
     if (!f || !f.accountId || !f.symbol) continue;
+    registrarVista(f.accountId, f.accountName, f.source, hora(f));
     const k = f.accountId + "\u0000" + (f.symbolFull || f.symbol);
     if (!series.has(k)) series.set(k, []);
     series.get(k).push(f);
@@ -1106,8 +1157,12 @@ function construir(){
     // ademas seria contarlas dos veces.
     const deFichero = r.importada || r.origen === "csv" || r.origen === "json";
     if (!deFichero) continue;
+    for (const c of (r.cuentas || []))
+      registrarVista(c.cuenta, c.nombre, c.org || r.origen, r.t0);
     grupos.push(Object.assign({}, r, { cuentas: r.cuentas || [], importada:true }));
   }
+
+  volcarVistas();
 
   // Segunda pasada: fusiona operaciones que en realidad son la misma, aunque
   // hayan entrado con minutos de diferencia (otro grupo de cuentas). Tambien
@@ -2227,8 +2282,53 @@ function esMT5(t){
 }
 // Nombre con el que se ve una cuenta en la Bandeja.
 function nombreCuenta(t){
-  if (esMT5(t)) return NOMBRE_MT5;
+  const fijo = cfg.mapFijos[t.cuenta];
+  if (fijo) return fijo;
+  const porRef = porRefDelJournal(t.cuenta);
+  if (porRef) return porRef;
+  // Mientras hubo UNA cuenta de MetaTrader se la podia llamar por su nombre del
+  // journal sin preguntar. Con dos o mas, llamarlas igual es mezclar dos
+  // cuentas distintas en la misma linea: cada una con su nombre.
+  if (esMT5(t))
+    return mt5Vistas().length <= 1 ? NOMBRE_MT5 : (t.nombre || t.cuenta);
   return nombreBonito(t.cuenta) || t.nombre || t.cuenta;
+}
+
+// ---------------------------------------------------------------------------
+// Vinculo permanente entre la cuenta del broker y la cuenta del journal
+// ---------------------------------------------------------------------------
+// Las cuentas que han mandado datos. Se guardan aparte de las operaciones para
+// que el vinculo siga en pie aunque borres el historial de la Bandeja.
+let vistasSucias = false;
+function registrarVista(id, nombre, org, t){
+  if (!id) return;
+  let v = cfg.vistas[id];
+  if (!v){ v = cfg.vistas[id] = { nom:"", org:"", ult:0 }; vistasSucias = true; }
+  if (nombre && nombre !== id && v.nom !== nombre){ v.nom = nombre; vistasSucias = true; }
+  if (org && v.org !== org){ v.org = org; vistasSucias = true; }
+  // Por dias: si guardara la hora exacta, cada operacion obligaria a subir al
+  // cofre otra vez.
+  const d = t ? dia(t) : 0;
+  if (d && d > (v.ult || 0)){ v.ult = d; vistasSucias = true; }
+}
+function volcarVistas(){
+  if (!vistasSucias) return;
+  vistasSucias = false;
+  guardarCfg();
+  cofreSucio = true;
+}
+function mt5Vistas(){
+  return Object.keys(cfg.vistas).filter(k => (cfg.vistas[k].org || "") === "mt5");
+}
+function normId(s){ return String(s || "").toUpperCase().replace(/[\s_\-.]/g, ""); }
+// El "N de referencia" de la ficha de la cuenta, en tu journal. Es el vinculo
+// que no hay que configurar aqui: lo escribes una vez alli y vale siempre.
+function porRefDelJournal(cuentaBroker){
+  const k = normId(cuentaBroker);
+  if (!k) return null;
+  const l = (cfg.cuentasJ && cfg.cuentasJ.lista) || [];
+  const x = l.find(a => a && a.ref && normId(a.ref) === k);
+  return x ? x.nombre : null;
 }
 
 // La cuenta de MetaTrader: una sola y por mucho tiempo.
@@ -2247,6 +2347,15 @@ function esNombreCrudo(x){
 }
 
 function resolverCuenta(cuentaNT8, origen, cuentasJ){
+  // 1. Lo que vinculaste a mano en Ajustes. Manda sobre todo lo demas y no lo
+  //    toca ninguna limpieza: es una decision tuya, no una suposicion.
+  const fijo = cfg.mapFijos[cuentaNT8];
+  if (fijo) return fijo;
+
+  // 2. El numero de referencia de la cuenta en tu journal.
+  const porRef = porRefDelJournal(cuentaNT8);
+  if (porRef) return porRef;
+
   // Un emparejamiento guardado manda, pero solo si apunta a algo util: versiones
   // viejas rellenaron solas emparejamientos del nombre del broker consigo mismo,
   // y esos se quedaban pegados por encima de todo lo demas.
@@ -2264,8 +2373,12 @@ function resolverCuenta(cuentaNT8, origen, cuentasJ){
     return exacto || bonito;
   }
 
-  if (origen === "mt5" || esMT5({ cuenta:cuentaNT8 })){
-    return cuentaMT5(cuentasJ) || NOMBRE_MT5;
+  // MetaTrader. Con una sola cuenta se podia dar por hecho cual era. Con mas de
+  // una, adivinar es meter el dinero en la cuenta equivocada del journal: se
+  // queda el nombre del broker y sale marcada en Ajustes para que la vincules.
+  if (origen === "mt5" || esMT5({ cuenta:cuentaNT8, org:origen })){
+    if (mt5Vistas().length <= 1) return cuentaMT5(cuentasJ) || NOMBRE_MT5;
+    return cuentaNT8;
   }
   return cuentaNT8;
 }
@@ -2327,9 +2440,16 @@ function textoTag(t){
 const PLAN_SUBS = { "ICT": ["Judas ICT","Continuacion ICT","Reversion ICT"] };
 
 function listasDelJournal(S){
-  const cuentas = (S.accountsAll || [])
-    .map(a => (typeof a === "string") ? a : (a.nombre || a.name || a.id))
-    .filter(Boolean);
+  // Cada cuenta con su numero de referencia y su estado, no solo el nombre:
+  // la referencia es la que empareja sola con el identificador del broker.
+  const obj = (S.accountsAll || [])
+    .map(a => (typeof a === "string")
+      ? { nombre:a, ref:"", estado:"" }
+      : { nombre: a.nombre || a.name || a.id, ref: a.ref || "", estado: a.estado || "" })
+    .filter(x => x.nombre);
+  cfg.cuentasJ = { lista: obj, ts: Date.now() };
+  guardarCfg();
+  const cuentas = obj.map(x => x.nombre);
   const activos = Object.keys((S.config && S.config.usd) || {});
   for (const t of (S.trades || []).slice(0, 600))
     if (t.activo && activos.indexOf(t.activo) < 0) activos.push(t.activo);
@@ -2342,7 +2462,7 @@ function listasDelJournal(S){
                    setups: setups || cfg.listas.setups, ts: Date.now() };
     guardarCfg();
   }
-  return { cuentas: cuentas, activos: activos };
+  return { cuentas: cuentas, activos: activos, obj: obj };
 }
 
 function planes(){ return (cfg.listas && cfg.listas.planes) || PLANES_DEF; }
@@ -2382,7 +2502,7 @@ function jMapas(){
       const sug = porClave[claveCuenta(c)];
       if (sug) cfg.mapCuentas[c] = sug;
     }
-    el("jCuentas").appendChild(jFila(c, cuentasJ, cfg.mapCuentas));
+    el("jCuentas").appendChild(jFila(c, cuentasJ, cfg.mapCuentas, true));
   }
   cfg.mapasTs = cfg.mapasTs || Date.now();
   guardarCfg();
@@ -2395,7 +2515,7 @@ function jMapas(){
   }
 }
 
-function jFila(clave, opciones, mapa){
+function jFila(clave, opciones, mapa, fijar){
   const d = document.createElement("div");
   d.style.cssText = "display:flex;align-items:center;gap:10px;margin-bottom:7px";
   const sel = document.createElement("select");
@@ -2405,6 +2525,8 @@ function jFila(clave, opciones, mapa){
     '<option' + (v === (mapa[clave] || clave) ? " selected" : "") + '>' + esc(v) + "</option>").join("");
   sel.onchange = () => {
     mapa[clave] = sel.value;
+    // Elegido a mano: pasa a ser vinculo fijo y no vuelve a preguntarse.
+    if (fijar){ cfg.mapFijos[clave] = sel.value; pintarVinc(); }
     cfg.mapasTs = Date.now();
     guardarCfg();
     cofreSucio = true;
@@ -2616,6 +2738,7 @@ el("bCfg").onclick = () => {
   el("cPuntos").value=cfg.puntos; el("cOff").value=cfg.offMin;
   el("cDias").value = String(fillsRemoto.dias || 0);
   pintarEstadoFills();
+  pintarVinc();
   dlg.showModal();
 };
 el("bCerrar").onclick = () => dlg.close();
@@ -2689,6 +2812,135 @@ for (const b of document.querySelectorAll("[data-corte]")){
   };
 }
 
+// Todo lo que ha entrado datos, mas lo que vinculaste aunque ya no opere.
+function vincFilas(){
+  const ids = new Set(Object.keys(cfg.vistas).concat(Object.keys(cfg.mapFijos)));
+  const nOps = {};
+  for (const o of ops) for (const c of (o.cuentas || []))
+    nOps[c.cuenta] = (nOps[c.cuenta] || 0) + 1;
+  const nombresJ = ((cfg.cuentasJ && cfg.cuentasJ.lista) || []).map(x => x.nombre);
+  return [...ids].map(id => {
+    const v = cfg.vistas[id] || {};
+    return { id:id, nom:v.nom || "", org:v.org || "", ult:v.ult || 0,
+             n:nOps[id] || 0, fijo:cfg.mapFijos[id] || "",
+             auto:resolverCuenta(id, v.org || "", nombresJ) };
+  }).sort((a,b) => (b.ult || 0) - (a.ult || 0) || a.id.localeCompare(b.id));
+}
+
+function pintarVinc(){
+  const caja = el("cVinc"), est = el("cVincEstado");
+  if (!caja || !est) return;
+  const lista = (cfg.cuentasJ && cfg.cuentasJ.lista) || [];
+  const filas = vincFilas();
+  const sueltas = filas.filter(f => !f.fijo && f.auto === f.id).length;
+  est.innerHTML = "<b>" + filas.length + "</b> cuenta(s) han mandado datos · <b>"
+    + lista.length + "</b> cuenta(s) en tu journal"
+    + ((cfg.cuentasJ && cfg.cuentasJ.ts)
+        ? " (le\u00eddas el " + new Date(cfg.cuentasJ.ts).toLocaleDateString("es-ES") + ")"
+        : " (sin leer todav\u00eda)")
+    + (sueltas ? ' · <span style="color:var(--warn)">' + sueltas
+        + " sin vincular</span>" : "");
+  caja.innerHTML = "";
+  if (!filas.length){
+    caja.innerHTML = '<div class="hint">Todav\u00eda no ha entrado ninguna operaci\u00f3n.</div>';
+    return;
+  }
+  for (const f of filas) caja.appendChild(vincFila(f, lista));
+}
+
+function vincFila(f, cuentasJ){
+  const destino = f.fijo || f.auto;
+  const suelta  = !f.fijo && destino === f.id;
+  const papel   = /paper|simulad/i.test(destino);
+
+  const d = document.createElement("div");
+  d.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap";
+
+  const izq = document.createElement("span");
+  izq.style.cssText = "min-width:205px;font-size:12.5px"
+    + (suelta ? ";color:var(--warn)" : "");
+  izq.innerHTML = '<b class="num">' + esc(f.id) + "</b>" + (suelta ? " \u26a0" : "")
+    + (f.org ? ' <span class="tag src">' + esc(f.org) + "</span>" : "")
+    + '<div style="opacity:.5;font-size:11px">'
+    + (f.nom && f.nom !== f.id ? esc(f.nom) + " · " : "")
+    + (f.ult ? "hasta el " + new Date(f.ult).toLocaleDateString("es-ES") : "sin datos guardados")
+    + (f.n ? " · " + f.n + " en la bandeja" : "")
+    + (!f.fijo && porRefDelJournal(f.id)
+        ? " · por su n\u00ba de referencia en el journal" : "") + "</div>";
+
+  const sel = document.createElement("select");
+  sel.style.cssText = "flex:1;min-width:160px";
+  const opciones = [""].concat(cuentasJ.map(a => a.nombre));
+  if (destino && opciones.indexOf(destino) < 0) opciones.push(destino);
+  sel.innerHTML = opciones.map(v => '<option value="' + esc(v) + '"'
+      + (v === f.fijo ? " selected" : "") + ">"
+      + (v ? esc(v)
+           : (suelta ? "\u2014 sin vincular: ir\u00eda como " + esc(destino)
+                     : "\u2014 autom\u00e1tico: " + esc(destino)))
+      + "</option>").join("");
+  sel.onchange = () => {
+    if (sel.value) cfg.mapFijos[f.id] = sel.value;
+    else delete cfg.mapFijos[f.id];
+    cfg.mapasTs = Date.now();
+    guardarCfg();
+    cofreSucio = true;
+    cofreCiclo(true);
+    construir(); refrescar(); pintarVinc();
+  };
+
+  const fl = document.createElement("span");
+  fl.style.color = "var(--dim)"; fl.textContent = "\u2192";
+
+  d.appendChild(izq); d.appendChild(fl); d.appendChild(sel);
+  if (papel){
+    const w = document.createElement("span");
+    w.style.cssText = "width:100%;font-size:11px;color:var(--warn)";
+    w.textContent = "Tu journal tomar\u00e1 esta por simulaci\u00f3n: su dinero no contar\u00e1 como real.";
+    d.appendChild(w);
+  }
+  return d;
+}
+
+el("bVincLeer").onclick = async () => {
+  const b = el("bVincLeer"), t0 = b.textContent;
+  if (!cofreListo()){
+    b.textContent = "Configura antes el cofre";
+    setTimeout(() => { b.textContent = t0; }, 2400);
+    return;
+  }
+  b.disabled = true; b.textContent = "Leyendo el journal\u2026";
+  try {
+    const S = await cofreLlamar("panel_get", { p_box: cfg.box }, 20000);
+    if (!S || typeof S !== "object" || Array.isArray(S)) throw new Error("journal vac\u00edo");
+    _listasJ = listasDelJournal(S);
+    b.textContent = ((cfg.cuentasJ.lista || []).length) + " cuentas le\u00eddas";
+    construir(); refrescar(); pintarVinc();
+  } catch(e){
+    b.textContent = "No se pudo: " + ((e && e.message) || "error");
+  }
+  setTimeout(() => { b.disabled = false; b.textContent = t0; }, 2600);
+};
+
+el("bVincOlvidar").onclick = () => {
+  const b = el("bVincOlvidar"), t0 = b.textContent;
+  const fuera = vincFilas().filter(f => !f.n && !f.fijo).map(f => f.id);
+  if (!fuera.length){
+    b.textContent = "No hay ninguna que quitar";
+    setTimeout(() => { b.textContent = t0; }, 2400);
+    return;
+  }
+  if (!confirm("Se quitan de la lista " + fuera.length + " cuenta(s) sin operaciones "
+    + "en la Bandeja y sin vinculo:\n\n" + fuera.join("\n")
+    + "\n\nNo se borra ninguna operaci\u00f3n ni se toca tu journal. Si vuelven a "
+    + "mandar datos, vuelven a salir.")) return;
+  for (const id of fuera) delete cfg.vistas[id];
+  cfg.vistasTs = Date.now();
+  guardarCfg();
+  cofreSucio = true;
+  cofreCiclo(true);
+  pintarVinc();
+};
+
 el("bArreglar").onclick = async () => {
   const b = el("bArreglar");
   if (!cofreListo()){ b.textContent = "Configura antes el cofre"; return; }
@@ -2757,7 +3009,9 @@ el("bVaciar").onclick = async () => {
   seleccion.clear();
   try {
     await cofreEscribir({ v:1, ts:Date.now(), ops:{}, meta:{},
-      mapas:{ cuentas:cfg.mapCuentas, activos:cfg.mapActivos, ts:cfg.mapasTs } });
+      mapas:{ cuentas:cfg.mapCuentas, activos:cfg.mapActivos,
+              fijos:cfg.mapFijos, ts:cfg.mapasTs },
+      vistas: cfg.vistas, vistasTs: cfg.vistasTs });
     // Y la fila de operaciones sueltas, que es donde esta casi todo.
     // Sin barrera: vaciar es empezar de cero, no borrar para siempre. El
     // puente del PC lo vuelve a subir entero desde su propio archivo.
