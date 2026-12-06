@@ -624,7 +624,7 @@
 </dialog>
 
 <script>
-const VER = "3.13";
+const VER = "3.14";
 "use strict";
 
 const PUNTOS_DEF = "ES=50,MES=5,NQ=20,MNQ=2,YM=5,MYM=0.5,RTY=50,M2K=5,"
@@ -2034,14 +2034,12 @@ function pintarResFiltros(){
     ? ((cfg.desde || "…") + " → " + (cfg.hasta || "…"))
     : (NOM[cfg.rango] || cfg.rango);
   const on = Object.keys(cfg.origenes).filter(k => cfg.origenes[k] !== false);
-  const fuera = ops.filter(o => cfg.origenes[o.origen] === false || !enRango(o.t0)).length;
-  r.textContent = rango + " · " + (on.length ? on.join(", ") : "ningún origen")
-    + (fuera ? " · " + fuera + " fuera del filtro" : "");
-  r.className = "res" + (fuera ? " ojo" : "");
-  r.title = fuera
-    ? fuera + " operación(es) de la Bandeja no se ven con este filtro. Abre aquí y"
-      + " amplía el rango o marca el origen que falte."
-    : "Se ve todo lo que hay en la Bandeja.";
+  // Solo lo que estas viendo: el rango y los origenes. El recuento de "fuera
+  // del filtro" se quito en la v3.14: en ambar parecia una averia cuando no lo
+  // era, porque tener historial fuera del rango es lo normal.
+  r.textContent = rango + " · " + (on.length ? on.join(", ") : "ningún origen");
+  r.className = "res";
+  r.title = "Lo que estás viendo ahora. Abre aquí para cambiar el rango o los orígenes.";
 }
 
 function refrescar(){ pintar(); pintarOrigenes(); pintarChips(); refrescarBotones();
