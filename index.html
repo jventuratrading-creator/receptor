@@ -33,6 +33,41 @@
   .row+.row{margin-top:9px}
   .solo-movil{display:none}
 
+  /* Secciones plegables. Las usan Ajustes y la barra de filtros. */
+  details.sec{border:1px solid var(--line);border-radius:8px;background:var(--panel2);
+    margin-bottom:10px}
+  details.sec>summary{cursor:pointer;padding:9px 12px;font-size:12.5px;font-weight:600;
+    display:flex;align-items:center;gap:8px;list-style:none;-webkit-user-select:none;user-select:none}
+  details.sec>summary::-webkit-details-marker{display:none}
+  details.sec>summary::marker{content:""}
+  details.sec>summary:before{content:"\25b8";color:var(--dim);font-size:11px;flex:none}
+  details.sec[open]>summary:before{content:"\25be"}
+  details.sec>summary:hover{color:var(--accent)}
+  details.sec[open]>summary{border-bottom:1px solid var(--line)}
+  details.sec>summary .res{margin-left:auto;font-weight:400;color:var(--dim);
+    font-size:11.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  details.sec>summary .res.ojo{color:var(--warn)}
+  details.sec .cuerpo{padding:12px}
+  details.sec .cuerpo>.fld:last-child, details.sec .cuerpo>.fila:last-child{margin-bottom:0}
+  /* La barra de filtros es una seccion plegable mas, tambien en el PC. */
+  #panelFiltros{margin:0}
+  #panelFiltros .cuerpo{padding:10px 12px}
+  /* Cuentas vinculadas con el journal */
+  .vgrupo{font-size:10.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px;
+    margin:14px 0 7px;padding-bottom:4px;border-bottom:1px solid var(--line2)}
+  .vgrupo:first-child{margin-top:0}
+  .vgrupo b{color:var(--txt)}
+  .vgrupo.aviso{color:var(--warn)}
+  .vfila{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+  .vfila .vizq{min-width:200px;flex:1 1 200px;font-size:12.5px}
+  .vfila select{flex:1 1 170px;min-width:150px}
+  .vfila .vsub{opacity:.5;font-size:11px}
+  details.vhist{margin:14px 0 0;background:transparent}
+  details.vhist>summary{padding:8px 10px;font-weight:400;color:var(--dim);font-size:12px}
+  details.vhist>summary b{color:var(--txt)}
+  details.vhist .cuerpo{padding:10px}
+  details.vhist .vgrupo:first-child{margin-top:0}
+
   @media (max-width:760px){
     thead{display:none}
     table, tbody, tr, td{display:block;width:auto}
@@ -43,6 +78,7 @@
     tr.detail > td{padding:0 12px 14px}
     .notes{flex-direction:column;align-items:stretch}
     .notes input, .notes button{width:100% !important}
+    .notes input{font-size:16px;padding:9px 10px}
     header{padding:7px 10px}
     h1{font-size:14px}
     .solo-movil{display:inline-flex}
@@ -50,9 +86,9 @@
     .pills{margin-left:8px;gap:5px}
     .ver{margin-left:auto;font-size:10px}
     .pill{padding:3px 9px;font-size:11.5px}
-    /* En el movil los filtros se despliegan solo si los pides. */
-    #panelFiltros{display:none}
-    #panelFiltros.abierto{display:block}
+    /* Los filtros ya son un plegable: lo esconde el propio <details>. Ojo con
+       volver a poner aqui un display:none, que dejaba el panel invisible. */
+    #panelFiltros{margin:8px 0 0}
     main{padding:0 8px 30px}
     /* Solo cuatro totales, en dos filas de dos. El resto sobra en un movil. */
     .totales{display:grid;grid-template-columns:1fr 1fr;gap:9px 8px;
@@ -84,6 +120,16 @@
     tr.dia .meta{margin-left:0;display:block;font-size:11.5px;margin-top:2px}
     dialog{width:96vw}
     .dlg-b{padding:14px}
+    /* Plegables y cuentas, a lo ancho y con dedos en mente. */
+    details.sec>summary{padding:11px 12px;font-size:13px}
+    details.sec>summary .res{font-size:11px;max-width:45%}
+    details.sec .cuerpo{padding:11px}
+    .vfila{gap:6px;padding-bottom:8px;border-bottom:1px solid var(--line2)}
+    .vfila .vizq{flex:1 1 100%;min-width:0}
+    .vfila select{flex:1 1 100%;width:100%}
+    .vfila .vflecha{display:none}
+    #estadoMovil{max-width:40vw}
+    header .fila.principal .chip{padding:5px 9px;font-size:11.5px}
   }
   h1{font-size:15px;margin:0;font-weight:600;letter-spacing:.3px;
     display:flex;align-items:center;gap:8px}
@@ -168,6 +214,8 @@
   .inner tbody td{padding:5px 10px;border-bottom:1px solid #151b24;font-size:12.5px}
   .campos{margin-top:13px;border-top:1px solid var(--line2);padding-top:12px}
   .campos .lin{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+  .campos .lin.alto{align-items:flex-start}
+  .campos .lin.alto>.et{padding-top:6px}
   .campos .et{font-size:11px;color:var(--dim);text-transform:uppercase;
     letter-spacing:.5px;min-width:60px}
   .chipset{display:flex;gap:6px;flex-wrap:wrap}
@@ -198,6 +246,54 @@
     .campos .lin{gap:6px}
     .campos details.setupdet{width:100%}
     .campos select, .campos input[type=url]{width:100%}
+    /* 16px es el minimo que no hace que iOS haga zoom al tocar un campo. Con
+       menos, el movil amplia la pagina y todo se sale de sitio. */
+    .campos select, .campos input{font-size:16px;padding:9px 10px}
+  }
+
+  /* --- Constructor de setup -------------------------------------------------
+     Los setups estructurados llevan sus propios campos (activo, temporalidad,
+     periodo, nivel), los mismos que en el journal, y aparecen SOLO al marcar
+     el setup. En el movil va un campo por linea y con desplegables del
+     sistema: los hechos a mano se salian del ancho de la pantalla. */
+  .sbwrap{width:100%;min-width:0}
+  .sbg{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);
+    margin:12px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--line2)}
+  .sbg:first-child{margin-top:0}
+  .sbbox{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));
+    gap:7px;align-items:start}
+  .sbc{background:var(--panel2);border:1px solid var(--line);border-radius:9px;
+    padding:8px 10px;min-width:0}
+  .sbc.on{border-color:var(--accent)}
+  .sbc label.sbh{display:flex;align-items:center;gap:8px;font-size:12.5px;
+    font-weight:600;cursor:pointer;-webkit-user-select:none;user-select:none}
+  .sbc label.sbh input{flex:none;width:17px;height:17px;margin:0;accent-color:var(--accent)}
+  .sbi{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+  .sbn{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--dim);
+    margin-bottom:6px;overflow-wrap:anywhere}
+  .sbx{margin-left:auto;flex:none;padding:1px 8px;font-size:12px;line-height:1.5;
+    border-radius:6px;color:var(--dim)}
+  .sbx:hover{border-color:var(--bad);color:var(--bad)}
+  .sbf{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+  .sbf:last-child{margin-bottom:0}
+  .sbf>span{flex:none;width:88px;font-size:10px;letter-spacing:.4px;
+    text-transform:uppercase;color:var(--dim)}
+  .sbv{flex:1;min-width:0;display:flex;gap:6px}
+  .sbv>select,.sbv>input{flex:1;min-width:0;width:100%;font-size:12.5px;padding:5px 8px}
+  .sbmas{margin-top:7px;width:100%;font-size:11.5px;padding:5px 8px;color:var(--dim)}
+  input.sblibre{width:100%;font-size:12.5px}
+  @media (max-width:760px){
+    .sbbox{grid-template-columns:1fr;gap:6px}
+    .sbc{padding:10px 11px}
+    .sbc label.sbh{font-size:13.5px;padding:2px 0}
+    .sbc label.sbh input{width:20px;height:20px}
+    .sbf{display:block;margin-bottom:9px}
+    .sbf>span{display:block;width:auto;margin-bottom:3px}
+    .sbv{display:block}
+    .sbv>select,.sbv>input{width:100%;font-size:16px;padding:9px 10px}
+    .sbv>input{margin-top:6px}
+    .sbmas{padding:9px;font-size:13px}
+    input.sblibre{font-size:16px;padding:9px 10px}
   }
   .notes{display:flex;gap:10px;margin-top:13px;flex-wrap:wrap}
   .notes input[type=text]{flex:1;min-width:210px}
@@ -256,10 +352,13 @@
     </div>
     <span class="pill solo-movil" id="estadoMovil"><span class="dot" id="dMovil"></span><span id="tMovil">…</span></span>
     <span class="ver" id="ver" title="Versión de la app"></span>
-    <button class="chip solo-movil" id="bMenu">Menú ▾</button>
+    <button class="chip" id="bCfg">Ajustes</button>
+    <button class="chip solo-movil" id="bMenu">Filtros ▾</button>
   </div>
 
-  <div id="panelFiltros">
+  <details id="panelFiltros" class="sec">
+    <summary>Filtros y herramientas<span class="res" id="resFiltros"></span></summary>
+    <div class="cuerpo">
     <div class="fila">
       <button class="chip" data-rango="hoy">Hoy</button>
       <button class="chip" data-rango="ayer">Ayer</button>
@@ -285,9 +384,9 @@
       <button id="bFichero" title="Mete operaciones desde un fichero que tengas guardado">Importar historial</button>
       <input type="file" id="ficheroIn" accept=".csv,.json,text/csv,application/json" style="display:none">
       <button id="bCsv" title="Baja a un fichero lo que ves ahora en la Bandeja">Descargar historial</button>
-      <button id="bCfg">Ajustes</button>
     </div>
-  </div>
+    </div>
+  </details>
 
   <div class="fila" id="acciones">
     <div class="sw" id="swAuto" title="Solo afecta a las operaciones que lleguen DESPUÉS de activarlo">
@@ -407,28 +506,10 @@
 <dialog id="dlg">
   <div class="dlg-h">Ajustes</div>
   <div class="dlg-b">
-    <div class="warnbox">
-      <b>Las claves se guardan solo en este navegador</b>, en tu propio ordenador.
-      No se envían a ningún sitio salvo a tu Supabase. No las pegues nunca en un chat.
-    </div>
-    <div class="fld"><label>URL del puente</label><input type="text" id="cBridge" placeholder="http://127.0.0.1:8787"></div>
-    <div class="fld"><label>Token del puente (vacío si no usas)</label><input type="text" id="cToken"></div>
-    <div class="fld"><label>URL de Supabase (la misma de tu journal)</label>
-      <input type="text" id="cSbUrl" placeholder="https://xxxxxxxx.supabase.co"></div>
-    <div class="fld"><label>Clave pública de Supabase (anon / publishable)</label>
-      <input type="text" id="cSbKey" placeholder="eyJ… o sb_publishable_…"></div>
-    <div class="fld"><label>Secreto del cofre (el mismo de tu journal)</label>
-      <input type="text" id="cBox" placeholder="el mismo que tienes en el panel">
-      <div class="hint">El receptor usa tu misma puerta segura (panel_get / panel_set)
-        pero guarda en una fila aparte, con el sufijo <b>:receptor</b>.
-        No toca los datos de tu journal.</div></div>
-    <div class="fld"><label>Nombres de cuenta en el journal</label>
-      <button id="bArreglar">Arreglar los nombres ya volcados</button>
-      <div class="hint">Las operaciones que volcaste antes llevan dentro el nombre
-        que les pone el bróker ("Paper Trading…", "PAAPEX6115…"). Esto las renombra
-        en tu journal a 200K E8M, PA Apex 16, Apex 108… Antes de escribir se te
-        descarga una copia de seguridad.</div></div>
-    <div class="fld"><label>Cuentas vinculadas con el journal</label>
+    <details class="sec" open id="secVinc">
+      <summary>Cuentas vinculadas con el journal<span class="res" id="secVincRes"></span></summary>
+      <div class="cuerpo">
+    <div class="fld">
       <div id="cVincEstado" class="hint" style="margin:0 0 8px">&mdash;</div>
       <div id="cVinc"></div>
       <div class="fila" style="gap:6px;margin-top:9px">
@@ -443,7 +524,12 @@
         <br><b>Una cuenta sin vincular se vuelca con el nombre que le pone el
         br&oacute;ker</b>, y si ese nombre lleva la palabra &laquo;paper&raquo; tu journal la
         toma por simulaci&oacute;n y su dinero no cuenta como real.</div></div>
-    <div class="fld"><label>Historial guardado</label>
+      </div>
+    </details>
+    <details class="sec" id="secHist">
+      <summary>Historial guardado<span class="res" id="secHistRes"></span></summary>
+      <div class="cuerpo">
+    <div class="fld">
       <div id="cEstadoFills" class="hint" style="margin:0 0 8px">—</div>
 
       <label style="font-weight:400">Borrado automático</label>
@@ -474,6 +560,31 @@
         del PC lo sube otra vez desde cero, con las reglas de ahora. Para esto
         sirve, para rehacerlo, no para borrar. <b>Si lo que quieres es borrar de
         verdad, usa las fechas de arriba.</b> No toca tu journal ni tus ficheros.</div></div>
+      </div>
+    </details>
+    <details class="sec" id="secConex">
+      <summary>Conexi&oacute;n y claves<span class="res" id="secConexRes"></span></summary>
+      <div class="cuerpo">
+<div class="warnbox">
+      <b>Las claves se guardan solo en este navegador</b>, en tu propio ordenador.
+      No se envían a ningún sitio salvo a tu Supabase. No las pegues nunca en un chat.
+    </div>
+    <div class="fld"><label>URL del puente</label><input type="text" id="cBridge" placeholder="http://127.0.0.1:8787"></div>
+    <div class="fld"><label>Token del puente (vacío si no usas)</label><input type="text" id="cToken"></div>
+    <div class="fld"><label>URL de Supabase (la misma de tu journal)</label>
+      <input type="text" id="cSbUrl" placeholder="https://xxxxxxxx.supabase.co"></div>
+    <div class="fld"><label>Clave pública de Supabase (anon / publishable)</label>
+      <input type="text" id="cSbKey" placeholder="eyJ… o sb_publishable_…"></div>
+    <div class="fld"><label>Secreto del cofre (el mismo de tu journal)</label>
+      <input type="text" id="cBox" placeholder="el mismo que tienes en el panel">
+      <div class="hint">El receptor usa tu misma puerta segura (panel_get / panel_set)
+        pero guarda en una fila aparte, con el sufijo <b>:receptor</b>.
+        No toca los datos de tu journal.</div></div>
+      </div>
+    </details>
+    <details class="sec" id="secCalc">
+      <summary>Agrupaci&oacute;n y c&aacute;lculo<span class="res" id="secCalcRes"></span></summary>
+      <div class="cuerpo">
     <div class="fld"><label>Corrección de hora de MetaTrader (minutos)</label>
       <input type="number" id="cOff" step="15" style="width:110px">
       <div class="hint">MetaTrader manda la hora del servidor del broker, no la tuya.
@@ -483,6 +594,17 @@
       <input type="text" id="cPuntos">
       <div class="hint">MetaTrader ya manda el resultado calculado y se usa ese.
         Esta tabla solo se aplica cuando el fill llega con resultado 0, que es el caso de NinjaTrader.</div></div>
+      </div>
+    </details>
+    <details class="sec" id="secHerr">
+      <summary>Herramientas<span class="res" id="secHerrRes"></span></summary>
+      <div class="cuerpo">
+    <div class="fld"><label>Nombres de cuenta en el journal</label>
+      <button id="bArreglar">Arreglar los nombres ya volcados</button>
+      <div class="hint">Las operaciones que volcaste antes llevan dentro el nombre
+        que les pone el bróker ("Paper Trading…", "PAAPEX6115…"). Esto las renombra
+        en tu journal a 200K E8M, PA Apex 16, Apex 108… Antes de escribir se te
+        descarga una copia de seguridad.</div></div>
     <div class="fld"><label>Compartir la app con un socio</label>
       <button id="bLimpia">Descargar versi&oacute;n limpia</button>
       <div class="hint">Baja una copia de la app <b>sin nada tuyo dentro</b>: sin URL
@@ -492,6 +614,9 @@
         <b>Lo que no hay que mandarle nunca es el <code>puente-config.json</code></b>:
         ese s&iacute; lleva tu secreto escrito dentro.</div></div>
   </div>
+      </div>
+    </details>
+  </div>
   <div class="dlg-f">
     <button id="bCerrar">Cancelar</button>
     <button class="primary" id="bGuardar">Guardar</button>
@@ -499,7 +624,7 @@
 </dialog>
 
 <script>
-const VER = "3.9";
+const VER = "3.13";
 "use strict";
 
 const PUNTOS_DEF = "ES=50,MES=5,NQ=20,MNQ=2,YM=5,MYM=0.5,RTY=50,M2K=5,"
@@ -553,6 +678,8 @@ const cfg = (function(){
     offMin : Number.isFinite(g.offMin) && g.vOff === 3 ? g.offMin : -60,
     vOff   : 3,
     listas : g.listas || { planes:null, setups:null, ts:0 },
+    // Si dejaste la barra de filtros abierta, se abre asi la proxima vez.
+    filtrosAbiertos: !!g.filtrosAbiertos,
     rango  : g.rango || "todo",
     desde  : g.desde || "", hasta: g.hasta || "",
     // Por defecto solo NinjaTrader. MetaTrader y los fills de prueba del panel,
@@ -609,6 +736,12 @@ function metaDe(id){
   if (meta[id].plan === undefined) meta[id].plan = "";
   if (meta[id].planSub === undefined) meta[id].planSub = "";
   if (!Array.isArray(meta[id].setups)) meta[id].setups = [];
+  // v3.13: el setup deja de ser una lista de nombres y pasa a ser una lista de
+  // etiquetas CON sus campos dentro (el periodo de la media, la temporalidad
+  // del FVG, el nivel del Fibonacci), igual que en el journal. Lo que estuviera
+  // guardado en el formato viejo se convierte aqui, sin perder nada.
+  if (!Array.isArray(meta[id].setupTags))
+    meta[id].setupTags = meta[id].setups.map(tagDeSetup);
   if (meta[id].enlace === undefined) meta[id].enlace = "";
   if (!meta[id].visto) meta[id].visto = Date.now();
   return meta[id];
@@ -1495,19 +1628,18 @@ function camposJournal(o, m){
        + '</select>';
   h += '</div>';
 
-  const todos = SETUP_ESTRUCT.map(x => x.label)
-    .concat(setups().filter(x => !SETUP_ESTRUCT.some(e => e.label === x)));
-  // Cerrado se leen los que llevas puestos, sin tener que abrirlo.
-  h += '<div class="lin"><span class="et">Setup</span>'
+  // El constructor va dentro del desplegable, que de normal esta cerrado: en el
+  // movil, abierto se come la ficha entera. Cerrado se lee el setup completo.
+  _sbOp[id] = o.id;
+  const resSetup = textoSetup(tagsLimpias(m.setupTags));
+  h += '<div class="lin alto"><span class="et">Setup</span>'
      + '<details class="setupdet" id="sd_' + id + '"'
      + (setupAbierto[o.id] ? " open" : "") + '>'
      + '<summary><span class="fle">&#9654;</span>'
-     + '<span class="sum' + (m.setups.length ? " hay" : "") + '">'
-     + (m.setups.length ? esc(m.setups.join(" + ")) : "Elegir setup") + '</span>'
-     + '</summary><div class="chipset">'
-     + todos.map(x => '<button type="button" data-setup="' + esc(x) + '"'
-         + (m.setups.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(x) + '</button>').join("")
-     + '</div></details></div>';
+     + '<span class="sum' + (resSetup ? " hay" : "") + '">'
+     + (resSetup ? esc(resSetup) : "Elegir setup") + '</span>'
+     + '</summary><div class="sbwrap" id="sb_' + id + '"></div>'
+     + '</details></div>';
 
   h += '<div class="lin"><span class="et">Enlace</span>'
      + '<input type="url" id="en_' + id + '" placeholder="Enlace del gráfico (TradingView…)" value="'
@@ -1536,24 +1668,11 @@ function atarCampos(td, o){
   const det = el("sd_" + id);
   if (det) det.ontoggle = () => { setupAbierto[o.id] = det.open; };
 
-  // El rotulo de cerrado se rehace al vuelo, sin repintar la tabla entera.
-  const resumenSetup = () => {
-    const s = det && det.querySelector("summary .sum");
-    if (!s) return;
-    s.textContent = m.setups.length ? m.setups.join(" + ") : "Elegir setup";
-    s.classList.toggle("hay", m.setups.length > 0);
-  };
-
-  for (const b of td.querySelectorAll("[data-setup]")){
-    b.onclick = e => {
-      e.stopPropagation();
-      const v = b.dataset.setup, i = m.setups.indexOf(v);
-      if (i >= 0) m.setups.splice(i, 1); else m.setups.push(v);
-      b.classList.toggle("on", i < 0);
-      resumenSetup();
-      guardarMeta(o.id);
-    };
-  }
+  // El constructor de setup se pinta aqui, ya con el nodo en el documento.
+  // Se redibuja solo el, nunca la tabla entera: asi no se cierra la ficha ni
+  // salta el scroll cada vez que tocas un campo.
+  _sbOp[id] = o.id;
+  sbPintar(id);
 }
 
 function detalle(o, m){
@@ -1904,7 +2023,29 @@ function pintarAuto(){
       ". Solo se envían solas las operaciones recibidas a partir de ese momento."
     : "Solo afecta a las operaciones que lleguen DESPUÉS de activarlo";
 }
-function refrescar(){ pintar(); pintarOrigenes(); pintarChips(); refrescarBotones(); pintarSelTodo(); }
+// Lo que el filtro deja ver, resumido en el plegable cerrado. Lo importante es
+// el final: cuantas operaciones te esta escondiendo, que es lo que te hace
+// pensar que falta algo cuando en realidad esta ahi.
+function pintarResFiltros(){
+  const r = el("resFiltros");
+  if (!r) return;
+  const NOM = { hoy:"Hoy", ayer:"Ayer", "7":"7 días", "30":"30 días", todo:"Todo" };
+  const rango = (cfg.desde || cfg.hasta)
+    ? ((cfg.desde || "…") + " → " + (cfg.hasta || "…"))
+    : (NOM[cfg.rango] || cfg.rango);
+  const on = Object.keys(cfg.origenes).filter(k => cfg.origenes[k] !== false);
+  const fuera = ops.filter(o => cfg.origenes[o.origen] === false || !enRango(o.t0)).length;
+  r.textContent = rango + " · " + (on.length ? on.join(", ") : "ningún origen")
+    + (fuera ? " · " + fuera + " fuera del filtro" : "");
+  r.className = "res" + (fuera ? " ojo" : "");
+  r.title = fuera
+    ? fuera + " operación(es) de la Bandeja no se ven con este filtro. Abre aquí y"
+      + " amplía el rango o marca el origen que falte."
+    : "Se ve todo lo que hay en la Bandeja.";
+}
+
+function refrescar(){ pintar(); pintarOrigenes(); pintarChips(); refrescarBotones();
+  pintarSelTodo(); pintarResFiltros(); }
 
 document.querySelectorAll("[data-rango]").forEach(b => b.onclick = () => {
   cfg.rango = b.dataset.rango; cfg.desde = ""; cfg.hasta = "";
@@ -1936,20 +2077,30 @@ el("ficheroIn").onchange = async e => {
   if (!f) return;
   try {
     const r = await importarFichero(f);
-    alert("Leídas " + r.leidas + " operaciones del fichero.\n"
+    alert((r.fuente === "apex" ? "Fichero de Apex. " : "")
+        + "Leídas " + r.leidas + " operaciones.\n"
         + r.nuevas + " eran nuevas y se han añadido.\n"
-        + (r.leidas - r.nuevas) + " ya estaban.");
+        + r.repes + " ya estaban en la Bandeja."
+        + (r.fuente === "apex" && r.nuevas
+            ? "\n\nSalen con el origen «apex». Si no las ves, mira que esté"
+              + " marcado en Filtros." : ""));
   } catch(err){
     alert("No pude leer el fichero: " + err.message);
   }
 };
 
-// En el móvil los filtros van plegados para que no coman pantalla.
+// Los filtros van plegados, en el movil y en el PC. Se recuerda como los dejes.
+function pintarMenuFiltros(){
+  const abierto = el("panelFiltros").open;
+  el("bMenu").textContent = abierto ? "Filtros ▴" : "Filtros ▾";
+  if (cfg.filtrosAbiertos !== abierto){ cfg.filtrosAbiertos = abierto; guardarCfg(); }
+}
 el("bMenu").onclick = () => {
-  const pf = el("panelFiltros");
-  pf.classList.toggle("abierto");
-  el("bMenu").textContent = pf.classList.contains("abierto") ? "Menú ▴" : "Menú ▾";
+  el("panelFiltros").open = !el("panelFiltros").open;
+  pintarMenuFiltros();
 };
+// Y si lo abres pulsando la propia cabecera, lo mismo.
+el("panelFiltros").addEventListener("toggle", pintarMenuFiltros);
 
 el("bRecargar").onclick = async () => {
   const b = el("bRecargar");
@@ -2117,13 +2268,143 @@ function opsDesdeJSON(texto){
 async function importarFichero(file){
   const txt = await file.text();
   const esJson = /\.json$/i.test(file.name) || txt.trim()[0] === "{" || txt.trim()[0] === "[";
-  const nuevas = esJson ? opsDesdeJSON(txt) : opsDesdeCSV(txt);
-  let puestas = 0;
+  let nuevas, fuente = "propio";
+  if (esJson) nuevas = opsDesdeJSON(txt);
+  else {
+    const lineas = txt.split(/\r?\n/).filter(l => l.trim().length);
+    if (!lineas.length) throw new Error("el fichero está vacío");
+    const sep = (lineas[0].split(";").length > lineas[0].split(",").length) ? ";" : ",";
+    const cab = partirCSV(lineas[0], sep).map(x => x.trim().toLowerCase());
+    if (esCsvApex(cab)){ nuevas = opsDesdeApex(lineas, sep, cab); fuente = "apex"; }
+    else if (esCsvPareado(cab)) throw new Error(
+      "este es el 'Position History' de Apex, que no trae las comisiones.\n\n"
+      + "Descarga el de FILLS y usa ese: sale el resultado exacto, comisiones incluidas.");
+    else nuevas = opsDesdeCSV(txt);
+  }
+  let puestas = 0, repes = 0;
   for (const o of nuevas){
-    if (!opsRemotas[o.id]){ opsRemotas[o.id] = o; puestas++; }
+    if (opsRemotas[o.id] || yaEnLaBandeja(o)){ repes++; continue; }
+    opsRemotas[o.id] = o; puestas++;
   }
   if (puestas){ cofreSucio = true; guardarMeta(); construir(); refrescar(); await cofreCiclo(true); }
-  return { leidas:nuevas.length, nuevas:puestas };
+  return { leidas:nuevas.length, nuevas:puestas, repes:repes, fuente:fuente };
+}
+
+// Una operacion que ya esta en la Bandeja, aunque haya entrado por otro camino:
+// la misma cuenta, el mismo activo y la misma direccion casi a la misma hora.
+// Sin esto, importar el fichero de Apex de algo que ya mando NinjaTrader deja la
+// operacion dos veces, y las dos se vuelcan al journal.
+function yaEnLaBandeja(o){
+  return ops.some(x => x.dir === o.dir
+    && familia(x.simbolo) === familia(o.simbolo)
+    && Math.abs(x.t0 - o.t0) < 120000
+    && (o.cuentas || []).some(c => (x.cuentas || []).some(y => y.cuenta === c.cuenta)));
+}
+
+// ---------------------------------------------------------------------------
+// Ficheros de Apex (Tradovate), tal y como los descargas del panel
+//
+// El de FILLS es el bueno: trae cada ejecucion con su comision, y de ahi sale
+// el resultado exacto. Hace falta para las operaciones que no pasan por
+// NinjaTrader (una orden mandada desde TradingView, por ejemplo): el AddOn no
+// las ve, asi que el puente no las recibe nunca.
+// ---------------------------------------------------------------------------
+function esCsvApex(cab){
+  const t = "|" + cab.join("|") + "|";
+  return t.indexOf("|fill id|") >= 0 && t.indexOf("|b/s|") >= 0
+      && (t.indexOf("|contract|") >= 0 || t.indexOf("|product|") >= 0);
+}
+function esCsvPareado(cab){
+  const t = "|" + cab.join("|") + "|";
+  return t.indexOf("|pair id|") >= 0 && t.indexOf("|p/l|") >= 0;
+}
+
+function fechaApex(c, iIso, iLocal){
+  // "2026-11-27 15:11:16.134Z": universal, es la de fiar.
+  if (iIso >= 0 && c[iIso]){
+    const t = Date.parse(String(c[iIso]).replace(" ", "T"));
+    if (Number.isFinite(t)) return t;
+  }
+  // "11/27/2026 16:11:16": mes/dia/ano y la hora de tu reloj.
+  if (iLocal >= 0 && c[iLocal]){
+    const m = String(c[iLocal]).trim()
+      .match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+    if (m) return new Date(+m[3], +m[1] - 1, +m[2], +m[4], +m[5], +(m[6] || 0)).getTime();
+  }
+  return 0;
+}
+
+function opsDesdeApex(lineas, sep, cab){
+  const col = n => cab.indexOf(n);
+  const iCta = col("account") >= 0 ? col("account") : col("_accountid");
+  const iLado = col("b/s") >= 0 ? col("b/s") : col("_action");
+  const iQty = col("quantity") >= 0 ? col("quantity") : col("_qty");
+  const iPre = col("price") >= 0 ? col("price") : col("_price");
+  const iCon = col("contract"), iPro = col("product"), iCom = col("commission");
+  const iIso = col("_timestamp"), iLoc = col("timestamp");
+  if (iCta < 0 || iLado < 0 || iQty < 0 || iPre < 0)
+    throw new Error("parece un fichero de Apex, pero le faltan columnas"
+      + " (Account, B/S, Quantity o Price)");
+
+  const series = new Map();
+  for (let i = 1; i < lineas.length; i++){
+    const c = partirCSV(lineas[i], sep).map(x => x.trim());
+    const cuenta = c[iCta]; if (!cuenta) continue;
+    const t = fechaApex(c, iIso, iLoc); if (!t) continue;
+    const q = Math.abs(num(c[iQty])); if (!q) continue;
+    const contrato = c[iCon] || c[iPro] || "?";
+    const lado = String(c[iLado] || "");
+    const f = { cuenta:cuenta, contrato:contrato,
+      simbolo: (iPro >= 0 && c[iPro]) ? c[iPro].toUpperCase() : familia(contrato),
+      t:t, venta: /^s/i.test(lado) || lado === "1",
+      q:q, p:num(c[iPre]),
+      com: iCom >= 0 ? coste(num(c[iCom])) : 0 };
+    const k = cuenta + "\u0000" + contrato;
+    if (!series.has(k)) series.set(k, []);
+    series.get(k).push(f);
+  }
+
+  const pts = mapaPuntos();
+  const fuera = [];
+  for (const lista of series.values()){
+    lista.sort((a,b) => a.t - b.t);
+    let pos = 0, cur = null;
+    for (const f of lista){
+      const firmado = f.venta ? -f.q : f.q;
+      if (pos === 0 || !cur)
+        cur = { cuenta:f.cuenta, simbolo:f.simbolo, contrato:f.contrato,
+                dir: firmado > 0 ? "Long" : "Short",
+                ent:[], sal:[], com:0, t0:f.t, t1:f.t };
+      const esEntrada = (cur.dir === "Long" && firmado > 0)
+                     || (cur.dir === "Short" && firmado < 0);
+      (esEntrada ? cur.ent : cur.sal).push({ q:f.q, p:f.p });
+      cur.com += f.com;
+      cur.t1 = f.t;
+      pos += firmado;
+      if (pos === 0 && cur.sal.length){ fuera.push(cerrarApex(cur, pts, false)); cur = null; }
+    }
+    // Lo que quedo sin cerrar entra como operacion abierta, no se tira.
+    if (cur && pos !== 0) fuera.push(cerrarApex(cur, pts, true));
+  }
+  return fuera;
+}
+
+function cerrarApex(t, pts, abierta){
+  const med = a => { const q = a.reduce((s,x) => s + x.q, 0);
+    return { q:q, p:q ? a.reduce((s,x) => s + x.p * x.q, 0) / q : 0 }; };
+  const e = med(t.ent), s = med(t.sal);
+  const vp = pts[String(t.simbolo).toUpperCase()] || 0;
+  const puntos = abierta ? 0 : (t.dir === "Long" ? (s.p - e.p) : (e.p - s.p));
+  const bruto = abierta ? 0 : puntos * Math.min(e.q, s.q || e.q) * vp;
+  const neto = bruto + t.com;
+  const linea = { cuenta:t.cuenta, nombre:t.cuenta, contrato:t.contrato,
+    qty:e.q, pEnt:e.p, pSal:s.p, puntos:puntos, com:t.com,
+    bruto:bruto, neto:neto, abierta:!!abierta, org:"apex" };
+  return { id:"apex|" + t.simbolo + "|" + t.dir + "|" + new Date(t.t0).toISOString(),
+    t0:t.t0, t1:t.t1, simbolo:t.simbolo, dir:t.dir, origen:"apex",
+    qty:e.q, pEnt:e.p, pSal:s.p, bruto:bruto, com:t.com, neto:neto,
+    porCuenta:neto, abierta:!!abierta, cuentas:[linea], importada:true,
+    sinValorPunto: !vp && !abierta };
 }
 
 // ---------------------------------------------------------------------------
@@ -2397,44 +2678,314 @@ function resolverActivo(simbolo, contrato, activosJ){
 // por si todavia no lo hemos leido.
 const PLANES_DEF = ["ICT","LIBRE","GAMBLING","GAMBLING IPC","DATO",
                     "DATO GAMBLING","NEW","LOCO","NO"];
-// Los setups de tu journal son de dos clases. Los ESTRUCTURADOS tienen campos
-// propios (el timeframe de un FVG, el nivel de una rotura) y se eligen alli;
-// desde aqui se manda el setup sin rellenar esos campos. Los SIMPLES son texto.
+// Los setups de tu journal son de dos clases. Los ESTRUCTURADOS llevan campos
+// propios y desde la v3.13 se rellenan aqui igual que alli: el activo, la
+// temporalidad, el periodo de la media, el numero de nivel, el nivel del
+// Fibonacci. Los SIMPLES son solo una etiqueta.
+//
+// Esta tabla es la MISMA que SETUP_STRUCT en tu journal y tiene que seguir
+// siendolo: de ella sale lo que se escribe en "setupTags", y "setupTags" es lo
+// que leen los desgloses del journal (SMA periodo, FVG, iFVG, Nivel, Activo).
+// Si aqui falta un campo, ese desglose se queda sin dato.
 const SETUP_ESTRUCT = [
-  { label:"Rotura de nivel",    k:"Nivel",     accion:"Rotura"  },
-  { label:"Rechazo de nivel",   k:"Nivel",     accion:"Rechazo" },
-  { label:"Nivel compras CTAS", k:"NivelCTAS", accion:"Compras" },
-  { label:"Nivel ventas CTAS",  k:"NivelCTAS", accion:"Ventas"  },
-  { label:"Rotura SMA",         k:"SMA",       accion:"Rotura"  },
-  { label:"Rechazo SMA",        k:"SMA",       accion:"Rechazo" },
-  { label:"Rotura Mogalef",     k:"Mogalef",   accion:"Rotura"  },
-  { label:"Rechazo Mogalef",    k:"Mogalef",   accion:"Rechazo" },
-  { label:"FVG",                k:"FVG"  },
-  { label:"iFVG",               k:"IFVG" }
+  { label:"Rotura de nivel",    k:"Nivel",     accion:"Rotura",  fields:["activo","nivel"] },
+  { label:"Rechazo de nivel",   k:"Nivel",     accion:"Rechazo", fields:["activo","nivel"] },
+  { label:"Nivel compras CTAS", k:"NivelCTAS", accion:"Compras", fields:["activo","nivel"] },
+  { label:"Nivel ventas CTAS",  k:"NivelCTAS", accion:"Ventas",  fields:["activo","nivel"] },
+  { label:"Rotura SMA",         k:"SMA",       accion:"Rotura",  fields:["activo","tf","periodo"] },
+  { label:"Rechazo SMA",        k:"SMA",       accion:"Rechazo", fields:["activo","tf","periodo"] },
+  { label:"Rotura Mogalef",     k:"Mogalef",   accion:"Rotura",  fields:["activo","pos"] },
+  { label:"Rechazo Mogalef",    k:"Mogalef",   accion:"Rechazo", fields:["activo","pos"] },
+  { label:"FVG",                k:"FVG",                         fields:["tf"] },
+  { label:"iFVG",               k:"IFVG",                        fields:["tf"] },
+  { label:"Fibonacci",          k:"FIB",                         fields:["fib"] }
 ];
-// Los que el journal trata como simples de verdad.
+// Como se reparten en la pantalla. Antes salian los diez seguidos en una tira
+// de botones y no habia forma de encontrar nada.
+const SETUP_GRUPOS = [
+  ["Niveles",   ["Rotura de nivel","Rechazo de nivel","Nivel compras CTAS","Nivel ventas CTAS"]],
+  ["Medias",    ["Rotura SMA","Rechazo SMA"]],
+  ["Mogalef",   ["Rotura Mogalef","Rechazo Mogalef"]],
+  ["Huecos",    ["FVG","iFVG"]],
+  ["Fibonacci", ["Fibonacci"]]
+];
+// Los que el journal trata como simples de verdad. OJO: "Fibonacci 0,5" y
+// "Fibonacci 0,61" ya NO van aqui. En su v2.46 el journal los paso a setup
+// estructurado ({k:"FIB", fib:"0,5"}) y dejo de pintarlos como casillas
+// sueltas; la Bandeja seguia mandandolos como simples, o sea en un formato que
+// el journal ya no usa, y no contaban en su desglose de Fibonacci.
 const SETUPS_SIMPLES = ["Pullback","Reversion","Continuacion","Range","News",
-                        "Mov. otro activo","Fibonacci 0,5","Fibonacci 0,61","Otro"];
+                        "Mov. otro activo","Otro"];
 const SETUPS_DEF = SETUPS_SIMPLES.slice();
+
+// Las listas de valores de cada campo. Son las mismas que las del journal y se
+// leen de el (alli: Ajustes -> Parametros del dashboard). Esto es el respaldo
+// mientras no se hayan leido, con los mismos valores por defecto que tiene el.
+const ACTIVOS_DEF = ["SPX","ES1!","NQ1!","MNQU","NVDA"];
+const SMA_TF_DEF  = ["5m","1h","4h","1d"];
+const SMA_PER_DEF = ["50","100","200"];
+const FIB_NIV_DEF = ["0,5","0,61"];
+const FVG_TF_DEF  = ["2m","3m","4m","5m","15m","30m","1h","2h","4h","1d","1w","1M"];
+const IFVG_TF_DEF = ["15s","30s","1m","2m","3m","4m","5m","15m","30m","1h"];
+// La posicion en el Mogalef no es lista editable: en el journal va fija.
+const MOGALEF_POS = ["Superior","Mid","Inferior"];
+
+function listaJ(clave, def){
+  const v = cfg.listas && cfg.listas[clave];
+  return (Array.isArray(v) && v.length) ? v.slice() : def.slice();
+}
+function activosJournal(){
+  const a = listaJ("activos", ACTIVOS_DEF);
+  // El journal mete NVDA siempre, la tengas o no en la lista. Aqui igual, o
+  // las dos listas no coinciden.
+  if (a.indexOf("NVDA") < 0) a.push("NVDA");
+  return a;
+}
+// Cada campo, con su rotulo y de donde salen sus valores. "libre" es si admite
+// escribir uno a mano con la opcion "otro...".
+function campoSetup(campo, m){
+  if (campo === "activo")  return { et:"Activo",      lista:activosJournal(),              libre:true  };
+  if (campo === "periodo") return { et:"Periodo",     lista:listaJ("smaPer", SMA_PER_DEF), libre:true  };
+  if (campo === "fib")     return { et:"Nivel",       lista:listaJ("fibNiv", FIB_NIV_DEF), libre:true  };
+  if (campo === "pos")     return { et:"Posici\u00f3n", lista:MOGALEF_POS,                   libre:false };
+  if (campo === "nivel")   return { et:"N\u00ba de nivel", lista:null,                        libre:true  };
+  if (campo === "tf"){
+    const l = m.k === "FVG"  ? listaJ("fvgTf",  FVG_TF_DEF)
+            : m.k === "IFVG" ? listaJ("ifvgTf", IFVG_TF_DEF)
+            :                  listaJ("smaTf",  SMA_TF_DEF);
+    return { et:"Temporalidad", lista:l, libre:true };
+  }
+  return { et:campo, lista:null, libre:true };
+}
 
 // De la etiqueta que se ve a la etiqueta que entiende el journal.
 function tagDeSetup(label){
   const e = SETUP_ESTRUCT.find(x => x.label === label);
   if (e) return e.accion ? { k:e.k, accion:e.accion } : { k:e.k };
+  // Formato viejo: el Fibonacci llegaba como simple ("Fibonacci 0,5"). Se
+  // convierte al estructurado que usa el journal desde su v2.46.
+  const f = String(label || "").match(/^fibonacci\s+(.+)$/i);
+  if (f) return { k:"FIB", fib:f[1].trim() };
   return { k: SETUPS_SIMPLES.includes(label) ? "simple" : "texto", name: label };
 }
 
-// Lo mismo que hace tu journal al pintar una etiqueta. Se replica para que el
-// texto de respaldo diga exactamente lo mismo que la etiqueta.
+// Lo mismo que hace tu journal al pintar una etiqueta (su setupTagLabel),
+// campo a campo. Tiene que dar EXACTAMENTE el mismo texto, porque es el que se
+// guarda en el campo "setup" de la operacion.
 function textoTag(t){
   if (!t) return "";
-  if (t.k === "FVG")   return "FVG";
-  if (t.k === "IFVG")  return "iFVG";
-  if (t.k === "SMA")     return (t.accion || "") + " SMA";
-  if (t.k === "Mogalef") return (t.accion || "") + " Mogalef";
-  if (t.k === "Nivel")   return (t.accion || "") + " nivel";
-  if (t.k === "NivelCTAS") return "Nivel " + (t.accion || "").toLowerCase() + " CTAS";
+  const act = (t.activo && t.activo !== "__otro") ? " " + t.activo : "";
+  if (t.k === "FVG")  return "FVG"  + (t.tf && t.tf !== "__otro" ? " " + t.tf : "");
+  if (t.k === "IFVG") return "iFVG" + (t.tf && t.tf !== "__otro" ? " " + t.tf : "");
+  if (t.k === "SMA")  return (t.accion || "") + " SMA" + act
+    + (t.tf ? " " + t.tf : "") + (t.periodo ? " " + t.periodo : "");
+  if (t.k === "Mogalef") return (t.accion || "") + " Mogalef" + act + (t.pos ? " " + t.pos : "");
+  if (t.k === "Nivel")   return (t.accion || "") + " nivel" + act + (t.nivel ? " " + t.nivel : "");
+  if (t.k === "NivelCTAS") return "Nivel " + (t.accion || "").toLowerCase() + " CTAS"
+    + act + (t.nivel ? " " + t.nivel : "");
+  if (t.k === "FIB") return "Fibonacci" + (t.fib && t.fib !== "__otro" ? " " + t.fib : "");
   return (t.name || "").trim();
+}
+// El texto completo del setup, como lo compone el journal: etiquetas unidas
+// con " + ".
+function textoSetup(tags){
+  return (tags || []).map(textoTag).map(s => s.trim()).filter(Boolean).join(" + ");
+}
+// Las etiquetas listas para guardar: sin "otro..." a medio elegir y sin
+// entradas que no digan nada.
+function tagsLimpias(tags){
+  return (tags || []).map(t => {
+    const c = Object.assign({}, t);
+    for (const k of ["activo","tf","periodo","fib","pos","nivel"])
+      if (c[k] === "__otro") c[k] = "";
+    return c;
+  }).filter(t => textoTag(t).trim());
+}
+
+// ---------------------------------------------------------------------------
+// El constructor de setup, igual que el del journal
+//
+// Lo que marcas aqui se guarda en meta.setupTags: una lista de objetos con sus
+// campos dentro. Al volcar se manda tal cual, y de ahi salen los desgloses del
+// journal. El texto se compone con textoSetup() y va en el campo "setup".
+// ---------------------------------------------------------------------------
+const _sbOp = {};      // id de pantalla -> id real de la operacion
+let _sbMenu = [];       // el menu en plano, en el mismo orden en que se pinta
+
+function sbMeta(cid){ return metaDe(_sbOp[cid]); }
+function sbTags(cid){
+  const m = sbMeta(cid);
+  if (!Array.isArray(m.setupTags)) m.setupTags = [];
+  return m.setupTags;
+}
+function sbGuardar(cid){
+  const m = sbMeta(cid);
+  // Se mantiene tambien el formato viejo (la lista de nombres), por si abres la
+  // Bandeja en un equipo que todavia no tiene esta version.
+  m.setups = m.setupTags.map(textoTag).map(s => s.trim()).filter(Boolean);
+  guardarMeta(_sbOp[cid]);
+}
+function sbIgual(t, m){
+  if (m.k === "simple") return t.k === "simple" && t.name === m.label;
+  if (m.accion) return t.k === m.k && t.accion === m.accion;
+  return t.k === m.k;
+}
+function sbIdx(cid, m){
+  const out = [];
+  sbTags(cid).forEach((t, i) => { if (sbIgual(t, m)) out.push(i); });
+  return out;
+}
+function sbNueva(m){
+  const t = { k:m.k };
+  if (m.accion) t.accion = m.accion;
+  if (m.k === "simple") t.name = m.label;
+  return t;
+}
+
+// El menu: los estructurados por grupos, y detras los simples que tengas en la
+// lista editable del journal (sin repetir los estructurados ni los "Fibonacci
+// 0,x", que ahora se eligen dentro del grupo Fibonacci).
+function sbEstructura(){
+  const fijos = new Set(SETUP_ESTRUCT.map(x => x.label.toLowerCase()));
+  const vistos = new Set();
+  const simples = [];
+  for (const s of setups()){
+    const k = String(s).trim(); if (!k) continue;
+    const lk = k.toLowerCase();
+    if (fijos.has(lk) || vistos.has(lk) || /fib/.test(lk)) continue;
+    vistos.add(lk);
+    simples.push({ label:k, k:"simple" });
+  }
+  const plano = [];
+  const grupos = [];
+  for (const par of SETUP_GRUPOS){
+    const items = par[1].map(l => SETUP_ESTRUCT.find(x => x.label === l)).filter(Boolean)
+      .map(m => { plano.push(m); return { m:m, i:plano.length - 1 }; });
+    if (items.length) grupos.push([par[0], items]);
+  }
+  if (simples.length)
+    grupos.push(["Simples", simples.map(m => { plano.push(m); return { m:m, i:plano.length - 1 }; })]);
+  return { grupos:grupos, plano:plano };
+}
+
+function sbCampoHTML(cid, ai, m, t, campo){
+  const o = campoSetup(campo, m);
+  const cur = t[campo] == null ? "" : String(t[campo]);
+  let ctrl;
+  if (!o.lista){
+    ctrl = '<input type="text" value="' + esc(cur) + '" placeholder="' + esc(o.et.toLowerCase())
+         + '" oninput="sbTxt(\'' + cid + '\',' + ai + ',\'' + campo + '\',this.value)">';
+  } else {
+    const propio = !!cur && cur !== "__otro" && o.libre
+                 && o.lista.map(String).indexOf(cur) < 0;
+    const sel = propio ? "__otro" : cur;
+    let opts = '<option value="">\u2014</option>'
+      + o.lista.map(v => '<option value="' + esc(v) + '"'
+          + (String(sel) === String(v) ? " selected" : "") + ">" + esc(v) + "</option>").join("");
+    if (o.libre)
+      opts += '<option value="__otro"' + (sel === "__otro" ? " selected" : "") + ">otro\u2026</option>";
+    ctrl = '<select onchange="sbSet(\'' + cid + '\',' + ai + ',\'' + campo + '\',this.value)">'
+         + opts + "</select>";
+    if (sel === "__otro")
+      ctrl += '<input type="text" value="' + esc(propio ? cur : "") + '" placeholder="escr\u00edbelo"'
+            + ' oninput="sbTxt(\'' + cid + '\',' + ai + ',\'' + campo + '\',this.value)">';
+  }
+  return '<div class="sbf"><span>' + esc(o.et) + '</span><div class="sbv">' + ctrl + "</div></div>";
+}
+
+// Una instancia del setup: sus campos. Puede haber varias del mismo (dos
+// medias distintas en la misma entrada, por ejemplo).
+function sbInstHTML(cid, m, ai, t, n){
+  const campos = (m.fields || []).map(f => sbCampoHTML(cid, ai, m, t, f)).join("");
+  const cab = n > 1
+    ? '<div class="sbn">' + esc(textoTag(t) || m.label)
+      + '<button type="button" class="sbx" title="quitar esta" onclick="sbQuitar(\''
+      + cid + '\',' + ai + ')">\u2715</button></div>'
+    : "";
+  return '<div class="sbi">' + cab + campos + "</div>";
+}
+
+function sbPintar(cid){
+  const caja = el("sb_" + cid);
+  if (!caja) return;
+  const est = sbEstructura();
+  _sbMenu = est.plano;
+  const arr = sbTags(cid);
+  let h = "";
+  for (const par of est.grupos){
+    h += '<div class="sbg">' + esc(par[0]) + '</div><div class="sbbox">';
+    for (const it of par[1]){
+      const m = it.m, idxs = sbIdx(cid, m), on = idxs.length > 0;
+      let sub = "";
+      if (on && m.fields){
+        sub = idxs.map(ai => sbInstHTML(cid, m, ai, arr[ai], idxs.length)).join("")
+            + '<button type="button" class="sbmas" onclick="sbMas(\'' + cid + '\',' + it.i + ')">'
+            + "+ a\u00f1adir otra</button>";
+      }
+      h += '<div class="sbc' + (on ? " on" : "") + '">'
+         + '<label class="sbh"><input type="checkbox"' + (on ? " checked" : "")
+         + ' onchange="sbTog(\'' + cid + '\',' + it.i + ',this.checked)">'
+         + esc(m.label) + "</label>" + sub + "</div>";
+    }
+    h += "</div>";
+  }
+  const libre = arr.find(t => t.k === "texto");
+  h += '<div class="sbg">A mano</div>'
+     + '<input type="text" class="sblibre" value="' + esc(libre ? libre.name : "")
+     + '" placeholder="otro setup que no est\u00e9 en la lista\u2026"'
+     + ' oninput="sbLibre(\'' + cid + '\',this.value)">';
+  caja.innerHTML = h;
+  sbResumen(cid);
+}
+
+// El rotulo del desplegable cerrado: el setup completo, con sus campos, sin
+// tener que abrirlo.
+function sbResumen(cid){
+  const det = el("sd_" + cid);
+  const s = det && det.querySelector("summary .sum");
+  if (!s) return;
+  const txt = textoSetup(tagsLimpias(sbTags(cid)));
+  s.textContent = txt || "Elegir setup";
+  s.classList.toggle("hay", !!txt);
+}
+
+function sbTog(cid, i, on){
+  const m = _sbMenu[i]; if (!m) return;
+  const arr = sbTags(cid);
+  if (on){ if (!sbIdx(cid, m).length) arr.push(sbNueva(m)); }
+  else sbMeta(cid).setupTags = arr.filter(t => !sbIgual(t, m));
+  sbGuardar(cid); sbPintar(cid);
+}
+function sbMas(cid, i){
+  const m = _sbMenu[i]; if (!m) return;
+  sbTags(cid).push(sbNueva(m));
+  sbGuardar(cid); sbPintar(cid);
+}
+function sbQuitar(cid, ai){
+  const arr = sbTags(cid);
+  if (ai >= 0 && ai < arr.length) arr.splice(ai, 1);
+  sbGuardar(cid); sbPintar(cid);
+}
+function sbSet(cid, ai, campo, val){
+  const arr = sbTags(cid);
+  if (!arr[ai]) return;
+  arr[ai][campo] = val;
+  // Hay que repintar: al elegir "otro..." aparece el campo de texto.
+  sbGuardar(cid); sbPintar(cid);
+}
+function sbTxt(cid, ai, campo, val){
+  const arr = sbTags(cid);
+  if (!arr[ai]) return;
+  arr[ai][campo] = val;
+  // Sin repintar: estas escribiendo y perderias el cursor.
+  sbGuardar(cid); sbResumen(cid);
+}
+function sbLibre(cid, val){
+  const arr = sbTags(cid);
+  const j = arr.findIndex(t => t.k === "texto");
+  if (String(val).trim()){ if (j >= 0) arr[j].name = val; else arr.push({ k:"texto", name:val }); }
+  else if (j >= 0) arr.splice(j, 1);
+  sbGuardar(cid); sbResumen(cid);
 }
 // Subtipos de plan: en el journal van en el codigo, no en la lista editable.
 const PLAN_SUBS = { "ICT": ["Judas ICT","Continuacion ICT","Reversion ICT"] };
@@ -2454,14 +3005,20 @@ function listasDelJournal(S){
   for (const t of (S.trades || []).slice(0, 600))
     if (t.activo && activos.indexOf(t.activo) < 0) activos.push(t.activo);
 
-  const lst = (S.config && S.config.listas) || {};
-  const planes = Array.isArray(lst.planes) && lst.planes.length ? lst.planes.slice() : null;
-  const setups = Array.isArray(lst.setups) && lst.setups.length ? lst.setups.slice() : null;
-  if (planes || setups){
-    cfg.listas = { planes: planes || cfg.listas.planes,
-                   setups: setups || cfg.listas.setups, ts: Date.now() };
-    guardarCfg();
-  }
+  // TODAS las listas editables del journal, no solo planes y setups: los
+  // activos, las temporalidades de FVG/iFVG/SMA, los periodos de la media y
+  // los niveles de Fibonacci hacen falta para rellenar los campos de cada
+  // setup estructurado. Las que el journal no tenga tocadas no vienen en su
+  // configuracion: esas se quedan con los valores por defecto de aqui, que son
+  // los mismos que los suyos.
+  const LJ = (S.config && S.config.listas) || {};
+  const CLAVES = ["planes","setups","activos","fvgTf","ifvgTf","smaTf","smaPer","fibNiv"];
+  const nuevas = Object.assign({}, cfg.listas);
+  for (const k of CLAVES)
+    if (Array.isArray(LJ[k]) && LJ[k].length) nuevas[k] = LJ[k].slice();
+  nuevas.ts = Date.now();
+  cfg.listas = nuevas;
+  guardarCfg();
   return { cuentas: cuentas, activos: activos, obj: obj };
 }
 
@@ -2545,6 +3102,7 @@ function jFila(clave, opciones, mapa, fijar){
 
 function aTrade(o){
   const m = metaDe(o.id);
+  const tagsOp = tagsLimpias(m.setupTags);
   const fecha = iso(o.t0);
   const nCuentas = o.cuentas.length || 1;
   const cuentas = o.cuentas.map(t => resolverCuenta(t.cuenta, t.org || o.origen, _listasJ.cuentas));
@@ -2578,12 +3136,13 @@ function aTrade(o){
     plan: m.plan || undefined,
     planSub: m.planSub || undefined,
     enlace: m.enlace || undefined,
-    // Las etiquetas van hechas, no como texto: el journal parte por comas, y
-    // dos de tus setups llevan coma ("Fibonacci 0,5") y se romperian.
-    setupTags: (m.setups && m.setups.length) ? m.setups.map(tagDeSetup) : undefined,
-    setup: (m.setups && m.setups.length)
-             ? m.setups.map(x => textoTag(tagDeSetup(x))).join(" + ")
-             : (m.etiqueta || undefined),
+    // Las etiquetas van hechas y CON sus campos dentro, igual que las escribe
+    // el journal: son las que leen sus desgloses (SMA periodo, FVG, iFVG,
+    // Nivel, Activo, Fibonacci). El texto de "setup" se compone de ellas, no
+    // se manda por comas: dos de tus niveles de Fibonacci llevan coma
+    // ("0,5") y se romperian.
+    setupTags: tagsOp.length ? tagsOp : undefined,
+    setup: tagsOp.length ? textoSetup(tagsOp) : (m.etiqueta || undefined),
     observaciones: m.nota || undefined,
     origenReceptor: o.origen
   };
@@ -2744,6 +3303,16 @@ el("bCfg").onclick = () => {
 el("bCerrar").onclick = () => dlg.close();
 el("bLimpia").onclick = () => bajarLimpia(el("bLimpia"));
 function pintarEstadoFills(){
+  const r = el("secHistRes");
+  if (r) r.textContent = !cofreListo() ? "sin cofre"
+    : (fillsRemoto.n + " guardadas · "
+       + (fillsRemoto.dias ? fillsRemoto.dias + " días" : "sin borrado"));
+  const k = el("secConexRes");
+  if (k) k.textContent = cofreListo() ? "cofre configurado" : "falta configurar el cofre";
+  if (k) k.className = "res" + (cofreListo() ? "" : " ojo");
+  const g = el("secCalcRes");
+  if (g) g.textContent = "MetaTrader " + (Number(cfg.offMin) || 0) + " min · réplica "
+    + (cfg.tolMin || 0) + " min";
   const c = el("cEstadoFills");
   if (!c) return;
   if (!cofreListo()){ c.textContent = "Configura el cofre para ver el historial guardado."; return; }
@@ -2812,6 +3381,20 @@ for (const b of document.querySelectorAll("[data-corte]")){
   };
 }
 
+// Cuantos dias sin mandar datos hacen que una cuenta pase a ser historico.
+const DIAS_ACTUAL = 30;
+
+// Una cuenta del journal que sigue en juego. El journal llama "activa", "examen"
+// y "pa" a las vivas; "quemada" y "suspendida", a las que ya pasaron.
+function esCuentaViva(estado){
+  const e = String(estado || "activa").toLowerCase();
+  return e === "activa" || e === "aprobada" || e === "examen" || e === "pa";
+}
+function cuentaDelJournal(nombre){
+  const l = (cfg.cuentasJ && cfg.cuentasJ.lista) || [];
+  return l.find(a => a && a.nombre === nombre) || null;
+}
+
 // Todo lo que ha entrado datos, mas lo que vinculaste aunque ya no opere.
 function vincFilas(){
   const ids = new Set(Object.keys(cfg.vistas).concat(Object.keys(cfg.mapFijos)));
@@ -2819,12 +3402,53 @@ function vincFilas(){
   for (const o of ops) for (const c of (o.cuentas || []))
     nOps[c.cuenta] = (nOps[c.cuenta] || 0) + 1;
   const nombresJ = ((cfg.cuentasJ && cfg.cuentasJ.lista) || []).map(x => x.nombre);
+  const corte = dia(Date.now()) - DIAS_ACTUAL * 86400000;
   return [...ids].map(id => {
     const v = cfg.vistas[id] || {};
+    const fijo = cfg.mapFijos[id] || "";
+    const auto = resolverCuenta(id, v.org || "", nombresJ);
+    const dest = fijo || auto;
+    const cj = cuentaDelJournal(dest);
+    const reciente = (v.ult || 0) >= corte;
     return { id:id, nom:v.nom || "", org:v.org || "", ult:v.ult || 0,
-             n:nOps[id] || 0, fijo:cfg.mapFijos[id] || "",
-             auto:resolverCuenta(id, v.org || "", nombresJ) };
+             n:nOps[id] || 0, fijo:fijo, auto:auto, dest:dest,
+             est: cj ? String(cj.estado || "") : "",
+             viva: cj ? esCuentaViva(cj.estado) : false,
+             suelta: !fijo && auto === id,
+             reciente: reciente,
+             // Actual: manda datos ahora, o la acabas de vincular a una cuenta
+             // que sigue en juego (recien creada y sin operar todavia).
+             actual: reciente || (!!fijo && cj && esCuentaViva(cj.estado)) };
   }).sort((a,b) => (b.ult || 0) - (a.ult || 0) || a.id.localeCompare(b.id));
+}
+
+function vincGrupo(caja, txt, cls){
+  const d = document.createElement("div");
+  d.className = "vgrupo" + (cls ? " " + cls : "");
+  d.innerHTML = txt;
+  caja.appendChild(d);
+}
+
+// Las tres cajas de siempre (sin vincular / a mano / solas), dentro del bloque
+// que toque.
+function vincBloque(caja, filas, lista){
+  const sueltas = filas.filter(f => f.suelta);
+  const aMano   = filas.filter(f => f.fijo);
+  const solas   = filas.filter(f => !f.fijo && !f.suelta);
+  if (sueltas.length){
+    vincGrupo(caja, "⚠ Sin vincular <b>(" + sueltas.length + ")</b>"
+      + " · van al journal con el nombre del bróker", "aviso");
+    for (const f of sueltas) caja.appendChild(vincFila(f, lista));
+  }
+  if (aMano.length){
+    vincGrupo(caja, "Vinculadas por ti <b>(" + aMano.length + ")</b>");
+    for (const f of aMano) caja.appendChild(vincFila(f, lista));
+  }
+  if (solas.length){
+    vincGrupo(caja, "Automáticas <b>(" + solas.length + ")</b>"
+      + " · por su nº de referencia o por el número de cuenta");
+    for (const f of solas) caja.appendChild(vincFila(f, lista));
+  }
 }
 
 function pintarVinc(){
@@ -2832,52 +3456,97 @@ function pintarVinc(){
   if (!caja || !est) return;
   const lista = (cfg.cuentasJ && cfg.cuentasJ.lista) || [];
   const filas = vincFilas();
-  const sueltas = filas.filter(f => !f.fijo && f.auto === f.id).length;
-  est.innerHTML = "<b>" + filas.length + "</b> cuenta(s) han mandado datos · <b>"
-    + lista.length + "</b> cuenta(s) en tu journal"
+  const actuales = filas.filter(f => f.actual);
+  const viejas   = filas.filter(f => !f.actual);
+  const sueltasA = actuales.filter(f => f.suelta).length;
+  const sueltasV = viejas.filter(f => f.suelta).length;
+  const vivasJ   = lista.filter(a => esCuentaViva(a.estado)).length;
+
+  est.innerHTML = "<b>" + actuales.length + "</b> cuenta(s) en uso"
+    + (viejas.length ? " · <b>" + viejas.length + "</b> en el histórico" : "")
+    + " · <b>" + vivasJ + "</b> de las " + lista.length + " de tu journal siguen en juego"
     + ((cfg.cuentasJ && cfg.cuentasJ.ts)
-        ? " (le\u00eddas el " + new Date(cfg.cuentasJ.ts).toLocaleDateString("es-ES") + ")"
-        : " (sin leer todav\u00eda)")
-    + (sueltas ? ' · <span style="color:var(--warn)">' + sueltas
-        + " sin vincular</span>" : "");
+        ? " (leídas el " + new Date(cfg.cuentasJ.ts).toLocaleDateString("es-ES") + ")"
+        : " (sin leer todavía)");
+
+  const res = el("secVincRes");
+  if (res){
+    res.textContent = sueltasA
+      ? sueltasA + " sin vincular"
+      : (actuales.length ? "al día" : (filas.length ? "nada en uso" : "sin datos"));
+    res.className = "res" + (sueltasA ? " ojo" : "");
+  }
+  const sec = el("secVinc");
+  if (sec && sueltasA) sec.open = true;
+
   caja.innerHTML = "";
   if (!filas.length){
-    caja.innerHTML = '<div class="hint">Todav\u00eda no ha entrado ninguna operaci\u00f3n.</div>';
+    caja.innerHTML = '<div class="hint">Todavía no ha entrado ninguna operación.</div>';
     return;
   }
-  for (const f of filas) caja.appendChild(vincFila(f, lista));
+
+  if (actuales.length) vincBloque(caja, actuales, lista);
+  else vincGrupo(caja, "Ninguna cuenta ha mandado datos en los últimos "
+    + DIAS_ACTUAL + " días");
+
+  // El historico va aparte y plegado: son las que ya no operan y no estorban.
+  if (viejas.length){
+    const det = document.createElement("details");
+    det.className = "sec vhist";
+    const sum = document.createElement("summary");
+    sum.innerHTML = "Histórico <b>(" + viejas.length + ")</b>"
+      + '<span class="res' + (sueltasV ? " ojo" : "") + '">'
+      + "sin datos desde hace más de " + DIAS_ACTUAL + " días"
+      + (sueltasV ? " · " + sueltasV + " sin vincular" : "") + "</span>";
+    det.appendChild(sum);
+    const cuerpo = document.createElement("div");
+    cuerpo.className = "cuerpo";
+    vincBloque(cuerpo, viejas, lista);
+    det.appendChild(cuerpo);
+    caja.appendChild(det);
+  }
 }
 
 function vincFila(f, cuentasJ){
-  const destino = f.fijo || f.auto;
-  const suelta  = !f.fijo && destino === f.id;
+  const destino = f.dest;
+  const suelta  = f.suelta;
   const papel   = /paper|simulad/i.test(destino);
 
   const d = document.createElement("div");
-  d.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap";
+  d.className = "vfila";
 
   const izq = document.createElement("span");
-  izq.style.cssText = "min-width:205px;font-size:12.5px"
-    + (suelta ? ";color:var(--warn)" : "");
-  izq.innerHTML = '<b class="num">' + esc(f.id) + "</b>" + (suelta ? " \u26a0" : "")
+  izq.className = "vizq";
+  if (suelta) izq.style.color = "var(--warn)";
+  izq.innerHTML = '<b class="num">' + esc(f.id) + "</b>" + (suelta ? " ⚠" : "")
     + (f.org ? ' <span class="tag src">' + esc(f.org) + "</span>" : "")
-    + '<div style="opacity:.5;font-size:11px">'
+    + (f.est && !f.viva ? ' <span class="tag" style="color:var(--dim)">'
+        + esc(f.est) + "</span>" : "")
+    + '<div class="vsub">'
     + (f.nom && f.nom !== f.id ? esc(f.nom) + " · " : "")
     + (f.ult ? "hasta el " + new Date(f.ult).toLocaleDateString("es-ES") : "sin datos guardados")
     + (f.n ? " · " + f.n + " en la bandeja" : "")
     + (!f.fijo && porRefDelJournal(f.id)
-        ? " · por su n\u00ba de referencia en el journal" : "") + "</div>";
+        ? " · por su nº de referencia" : "") + "</div>";
 
+  // El desplegable, separado en las que siguen en juego y las que ya pasaron:
+  // con treinta cuentas de Apex, buscar la buena a pelo es insufrible.
   const sel = document.createElement("select");
-  sel.style.cssText = "flex:1;min-width:160px";
-  const opciones = [""].concat(cuentasJ.map(a => a.nombre));
-  if (destino && opciones.indexOf(destino) < 0) opciones.push(destino);
-  sel.innerHTML = opciones.map(v => '<option value="' + esc(v) + '"'
-      + (v === f.fijo ? " selected" : "") + ">"
-      + (v ? esc(v)
-           : (suelta ? "\u2014 sin vincular: ir\u00eda como " + esc(destino)
-                     : "\u2014 autom\u00e1tico: " + esc(destino)))
-      + "</option>").join("");
+  const op = a => '<option value="' + esc(a.nombre) + '"'
+    + (a.nombre === f.fijo ? " selected" : "") + ">" + esc(a.nombre)
+    + (a.estado ? " · " + esc(a.estado) : "") + "</option>";
+  const vivas = cuentasJ.filter(a => esCuentaViva(a.estado));
+  const otras = cuentasJ.filter(a => !esCuentaViva(a.estado));
+  let h = '<option value=""' + (f.fijo ? "" : " selected") + ">"
+        + (suelta ? "— sin vincular: iría como " + esc(destino)
+                  : "— automático: " + esc(destino)) + "</option>";
+  if (vivas.length) h += '<optgroup label="En juego">' + vivas.map(op).join("") + "</optgroup>";
+  if (otras.length) h += '<optgroup label="Quemadas o pasadas">' + otras.map(op).join("") + "</optgroup>";
+  if (destino && !cuentasJ.some(a => a.nombre === destino))
+    h += '<option value="' + esc(destino) + '"'
+       + (destino === f.fijo ? " selected" : "") + ">" + esc(destino)
+       + " · no está en tu journal</option>";
+  sel.innerHTML = h;
   sel.onchange = () => {
     if (sel.value) cfg.mapFijos[f.id] = sel.value;
     else delete cfg.mapFijos[f.id];
@@ -2889,13 +3558,14 @@ function vincFila(f, cuentasJ){
   };
 
   const fl = document.createElement("span");
-  fl.style.color = "var(--dim)"; fl.textContent = "\u2192";
+  fl.className = "vflecha";
+  fl.style.color = "var(--dim)"; fl.textContent = "→";
 
   d.appendChild(izq); d.appendChild(fl); d.appendChild(sel);
   if (papel){
     const w = document.createElement("span");
-    w.style.cssText = "width:100%;font-size:11px;color:var(--warn)";
-    w.textContent = "Tu journal tomar\u00e1 esta por simulaci\u00f3n: su dinero no contar\u00e1 como real.";
+    w.style.cssText = "flex:1 1 100%;font-size:11px;color:var(--warn)";
+    w.textContent = "Tu journal tomará esta por simulación: su dinero no contará como real.";
     d.appendChild(w);
   }
   return d;
@@ -3060,6 +3730,8 @@ if (/^https:/i.test(cfg.bridge)){
   }
   if (n){ cfg.mapasTs = Date.now(); guardarCfg(); cofreSucio = true; }
 })();
+el("panelFiltros").open = !!cfg.filtrosAbiertos;
+el("bMenu").textContent = cfg.filtrosAbiertos ? "Filtros ▴" : "Filtros ▾";
 el("tol").value = cfg.tolMin;
 el("fDesde").value = cfg.desde;
 el("fHasta").value = cfg.hasta;
